@@ -1,0 +1,81 @@
+{% extends "layout.html" %}
+{% block content %}
+<h2>🎓 Καλώς ήρθες, {{ session.username }}</h2>
+<hr>
+
+<div class="row">
+    <div class="col-md-7">
+        <h4 class="text-primary">📢 Ανακοινώσεις</h4>
+        {% for ann in anns %}
+            <div class="alert alert-info py-2"><strong>{{ ann.title }}:</strong> {{ ann.content }}</div>
+        {% endfor %}
+
+        <h4 class="text-success mt-4">📚 Υλικό Μαθήματος</h4>
+        <ul class="list-group">
+            {% for mat in mats %}
+            <li class="list-group-item">
+                <strong>{{ mat.title }}</strong> - {{ mat.description }}
+                {% if mat.filename %}
+                <br><a href="{{ url_for('download_file', filename=mat.filename) }}" class="btn btn-sm btn-outline-primary mt-1">📥 Λήψη Αρχείου</a>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="col-md-5">
+        <div class="card mb-3 border-warning">
+            <div class="card-header bg-warning text-dark">📝 Εργασίες</div>
+            <div class="card-body">
+                {% for assign in assigns %}
+                    <div class="mb-3 border-bottom pb-2">
+                        <strong>{{ assign.title }}</strong>
+                        <p class="small mb-1">{{ assign.description }}</p>
+                        
+                        <div class="mb-2">
+                             <small class="badge bg-light text-dark border">Προθεσμία: {{ assign.deadline }}</small>
+                        </div>
+
+                        {% if assign.filename %}
+                            <a href="{{ url_for('download_file', filename=assign.filename) }}" class="badge bg-secondary text-decoration-none mb-2">📄 Εκφώνηση</a><br>
+                        {% endif %}
+
+                        {% if assign.id in submitted_ids %}
+                            <div class="alert alert-success py-1 mt-1 mb-0">✅ Υποβλήθηκε</div>
+                        {% elif assign.deadline and today > assign.deadline %}
+                            <div class="alert alert-danger py-1 mt-1 mb-0">❌ Η προθεσμία έληξε</div>
+                        {% else %}
+                            <a href="{{ url_for('submit_assignment', assign_id=assign.id) }}" class="btn btn-sm btn-dark mt-1">📤 Υποβολή Εργασίας</a>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <p class="text-muted">Καμία εργασία.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card border-danger mb-3">
+            <div class="card-header bg-danger text-white">✏️ Διαθέσιμα Quiz</div>
+            <div class="card-body">
+                {% for quiz in quizzes %}
+                    <div class="mb-2 d-flex justify-content-between align-items-center">
+                        <strong>{{ quiz.title }}</strong>
+                        <a href="{{ url_for('take_quiz', quiz_id=quiz.id) }}" class="btn btn-sm btn-outline-danger">Έναρξη ⏩</a>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card border-info">
+             <div class="card-header bg-info text-white">📊 Οι Βαθμοί μου</div>
+             <ul class="list-group list-group-flush">
+                 {% for g in grades %}
+                 <li class="list-group-item">{{ g.quiz_title }}: <strong>{{ g.score }}/{{ g.total }}</strong></li>
+                 {% else %}
+                 <li class="list-group-item text-muted">Κανένας βαθμός ακόμα.</li>
+                 {% endfor %}
+             </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

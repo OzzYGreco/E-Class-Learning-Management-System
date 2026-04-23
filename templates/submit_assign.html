@@ -1,0 +1,25 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-warning text-dark">
+                <h3>Υποβολή Εργασίας</h3>
+            </div>
+            <div class="card-body">
+                <h5>{{ assign.title }}</h5>
+                <p>{{ assign.description }}</p>
+                <hr>
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label class="form-label">Επίλεξε το αρχείο σου (PDF, Word, zip):</label>
+                        <input type="file" name="submission_file" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-dark w-100">Αποστολή Εργασίας</button>
+                    <a href="/student" class="btn btn-link w-100 mt-2">Πίσω</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

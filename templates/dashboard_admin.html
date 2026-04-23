@@ -1,0 +1,165 @@
+{% extends "layout.html" %}
+{% block content %}
+<h2 class="mb-4">🎛️ Πίνακας Ελέγχου Εκπαιδευτή</h2>
+
+<ul class="nav nav-tabs mb-4" id="myTab" role="tablist">
+  <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#announcements">📢 Ανακοινώσεις</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#materials">📚 Υλικό</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#assignments">📝 Εργασίες</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#quizzes">✏️ Quiz</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#grades">📊 Βαθμολογίες</button></li>
+</ul>
+
+<div class="tab-content">
+  
+  <div class="tab-pane fade show active" id="announcements">
+    <div class="card bg-light mb-3">
+        <div class="card-body">
+            <form method="POST">
+                <input type="text" name="ann_title" class="form-control mb-2" placeholder="Θέμα" required>
+                <textarea name="ann_content" class="form-control mb-2" placeholder="Κείμενο..." required></textarea>
+                <button type="submit" class="btn btn-primary">Ανάρτηση</button>
+            </form>
+        </div>
+    </div>
+    <ul class="list-group">
+        {% for x in anns %}
+        <li class="list-group-item">
+            <strong>{{ x.title }}</strong>: {{ x.content }} <small class="text-muted">({{ x.date }})</small>
+        </li>
+        {% endfor %}
+    </ul>
+  </div>
+
+  <div class="tab-pane fade" id="materials">
+    <div class="card bg-light mb-3">
+        <div class="card-body">
+            <form method="POST" enctype="multipart/form-data">
+                <input type="text" name="mat_title" class="form-control mb-2" placeholder="Τίτλος" required>
+                <input type="text" name="mat_desc" class="form-control mb-2" placeholder="Περιγραφή">
+                <label>Επισύναψη Αρχείου:</label>
+                <input type="file" name="mat_file" class="form-control mb-2">
+                <button type="submit" class="btn btn-success">Ανέβασμα</button>
+            </form>
+        </div>
+    </div>
+    <ul class="list-group">
+        {% for x in mats %}
+        <li class="list-group-item">
+            <strong>{{ x.title }}</strong> ({{ x.description }}) 
+            {% if x.filename %} 
+                <a href="{{ url_for('download_file', filename=x.filename) }}" class="badge bg-secondary">Λήψη: {{ x.original_name }}</a> 
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+  </div>
+
+  <div class="tab-pane fade" id="assignments">
+    <div class="card bg-light mb-4">
+        <div class="card-header">Νέα Ανάθεση Εργασίας</div>
+        <div class="card-body">
+            <form method="POST" enctype="multipart/form-data">
+                <input type="text" name="assign_title" class="form-control mb-2" placeholder="Τίτλος Εργασίας" required>
+                <textarea name="assign_desc" class="form-control mb-2" placeholder="Οδηγίες..."></textarea>
+                
+                <label class="form-label">Προθεσμία Υποβολής (Deadline):</label>
+                <input type="date" name="assign_deadline" class="form-control mb-2" required>
+                
+                <label>Επισύναψη Εκφώνησης (Προαιρετικό):</label>
+                <input type="file" name="assign_file" class="form-control mb-2">
+                <button type="submit" class="btn btn-warning">Ανάθεση</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <h5>📋 Οι Αναθέσεις μου</h5>
+            <ul class="list-group mb-4">
+                {% for x in assigns %}
+                <li class="list-group-item">
+                    <strong>{{ x.title }}</strong> <small class="text-danger">Λήγει: {{ x.deadline }}</small>
+                    <p class="small mb-1">{{ x.description }}</p>
+                </li>
+                {% else %}
+                <li class="list-group-item text-muted">Καμία ανάθεση.</li>
+                {% endfor %}
+            </ul>
+        </div>
+        <div class="col-md-6">
+            <h5>📥 Υποβολές Μαθητών</h5>
+            <div class="list-group">
+                {% for sub in submissions %}
+                <div class="list-group-item">
+                    <h6 class="mb-1 text-primary">{{ sub.student_user }}</h6>
+                    <small>Ημερομηνία: {{ sub.date }}</small><br>
+                    <a href="{{ url_for('download_file', filename=sub.filename) }}" class="btn btn-sm btn-outline-success mt-1">
+                        📥 Λήψη: {{ sub.original_name }}
+                    </a>
+                </div>
+                {% else %}
+                <div class="list-group-item text-muted">Καμία υποβολή ακόμα.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+  </div>
+
+  <div class="tab-pane fade" id="quizzes">
+    <div class="card bg-light mb-3">
+        <div class="card-body">
+            <h5>Δημιουργία Quiz</h5>
+            <form method="POST">
+                <input type="text" name="quiz_title" class="form-control mb-3" placeholder="Τίτλος Quiz" required>
+                <div class="border p-3 mb-3 bg-white">
+                    <h6>Ερώτηση 1:</h6>
+                    <input type="text" name="q1_text" class="form-control mb-2" placeholder="Ερώτηση..." required>
+                    <div class="input-group mb-2"><span class="input-group-text">A</span><input type="text" name="q1_a" class="form-control" required></div>
+                    <div class="input-group mb-2"><span class="input-group-text">B</span><input type="text" name="q1_b" class="form-control" required></div>
+                    <div class="input-group mb-2"><span class="input-group-text">C</span><input type="text" name="q1_c" class="form-control" required></div>
+                    <label>Σωστό:</label>
+                    <select name="q1_correct" class="form-select"><option value="a">A</option><option value="b">B</option><option value="c">C</option></select>
+                </div>
+                <div class="border p-3 mb-3 bg-white">
+                    <h6>Ερώτηση 2 (Προαιρετική):</h6>
+                    <input type="text" name="q2_text" class="form-control mb-2" placeholder="Ερώτηση...">
+                    <div class="input-group mb-2"><span class="input-group-text">A</span><input type="text" name="q2_a" class="form-control"></div>
+                    <div class="input-group mb-2"><span class="input-group-text">B</span><input type="text" name="q2_b" class="form-control"></div>
+                    <div class="input-group mb-2"><span class="input-group-text">C</span><input type="text" name="q2_c" class="form-control"></div>
+                    <label>Σωστό:</label>
+                    <select name="q2_correct" class="form-select"><option value="a">A</option><option value="b">B</option><option value="c">C</option></select>
+                </div>
+                <button type="submit" class="btn btn-danger">Αποθήκευση Quiz</button>
+            </form>
+        </div>
+    </div>
+  </div>
+
+  <div class="tab-pane fade" id="grades">
+      <h3>📊 Συγκεντρωτικές Βαθμολογίες</h3>
+      <table class="table table-striped table-hover mt-3">
+          <thead class="table-dark">
+              <tr>
+                  <th>Μαθητής</th>
+                  <th>Quiz</th>
+                  <th>Βαθμός</th>
+              </tr>
+          </thead>
+          <tbody>
+              {% for g in all_grades %}
+              <tr>
+                  <td>{{ g.student_username }}</td>
+                  <td>{{ g.quiz_title }}</td>
+                  <td><strong>{{ g.score }} / {{ g.total }}</strong></td>
+              </tr>
+              {% else %}
+              <tr><td colspan="3">Δεν υπάρχουν βαθμολογίες ακόμα.</td></tr>
+              {% endfor %}
+          </tbody>
+      </table>
+  </div>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% endblock %}

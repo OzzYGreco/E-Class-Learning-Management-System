@@ -1,0 +1,22 @@
+{% extends "layout.html" %}
+{% block content %}
+<h3>Quiz: Γενικές Γνώσεις</h3>
+<form method="POST">
+    <div class="card mb-3">
+        <div class="card-body">
+            <p>1. Ποια γλώσσα χρησιμοποιούμε σε αυτή την εργασία;</p>
+            <input type="radio" name="q1" value="a"> Java<br>
+            <input type="radio" name="q1" value="b"> Python<br>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <p>2. Τι σημαίνει HTML;</p>
+            <input type="radio" name="q2" value="a"> HyperText Markup Language<br>
+            <input type="radio" name="q2" value="b"> High Tech Modern Language<br>
+        </div>
+    </div>
+    <button type="submit" class="btn btn-success">Υποβολή Απαντήσεων</button>
+</form>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "layout.html" %}
+{% block content %}
+<h3>💬 Forum Συζητήσεων</h3>
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="POST">
+            <div class="input-group">
+                <input type="text" name="message" class="form-control" placeholder="Γράψε το μήνυμά σου..." required>
+                <button class="btn btn-primary" type="submit">Αποστολή</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="list-group">
+    {% for post in posts %}
+    <div class="list-group-item">
+        <div class="d-flex w-100 justify-content-between">
+            <h5 class="mb-1 text-primary">{{ post.username }}</h5>
+            <small>{{ post.date }}</small>
+        </div>
+        <p class="mb-1">{{ post.message }}</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
